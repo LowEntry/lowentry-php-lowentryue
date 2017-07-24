@@ -2,7 +2,7 @@
   "name": "lowentry/ue4-php",
   "type": "library",
   "license": "The Apache Software License Version 2.0",
-  "description": "A library for PHP that contains functionality, like encryption and compression algorithms, found in Low Entry UE4 plugins as well.",
+  "description": "A PHP library for the Low Entry UE4 plugins.",
   "homepage": "https://public.lowentry.com/files/LowEntryUE4/php/release_notes.php",
   "require": {
     "php": ">=5.3.0"
