@@ -1,18 +1,18 @@
 <?php
 
-namespace Vendor\LowEntryUE4\Classes\Internal;
+namespace LowEntryUE4PHP\Classes\Internal;
 
-use Vendor\LowEntryUE4\LowEntry;
+use LowEntryUE4PHP\LowEntry;
 
 
 class CompressionLzf
 {
 	const SKIP_LENGTH = 15;
 	
-	const HASH_SIZE = (1 << 16);
-	const MAX_LITERAL = (1 << 5);
-	const MAX_OFF = (1 << 13);
-	const MAX_REF = ((1 << 8) + (1 << 3));
+	const HASH_SIZE = 65536; //(1 << 16);
+	const MAX_LITERAL = 32; //(1 << 5);
+	const MAX_OFF = 8192; //(1 << 13);
+	const MAX_REF = 264; //((1 << 8) + (1 << 3));
 	
 	/** @var array Integer array */
 	private static $hashTab;

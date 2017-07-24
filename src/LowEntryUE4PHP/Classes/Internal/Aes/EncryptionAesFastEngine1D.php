@@ -1,9 +1,9 @@
 <?php
 
-namespace Vendor\LowEntryUE4\Classes\Internal\Aes;
+namespace LowEntryUE4PHP\Classes\Internal\Aes;
 
-use Vendor\LowEntryUE4\Classes\AesKey1D;
-use Vendor\LowEntryUE4\LowEntry;
+use LowEntryUE4PHP\Classes\AesKey1D;
+use LowEntryUE4PHP\LowEntry;
 
 
 class EncryptionAesFastEngine1D

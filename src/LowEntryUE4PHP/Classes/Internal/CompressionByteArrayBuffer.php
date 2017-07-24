@@ -1,8 +1,8 @@
 <?php
 
-namespace Vendor\LowEntryUE4\Classes\Internal;
+namespace LowEntryUE4PHP\Classes\Internal;
 
-use Vendor\LowEntryUE4\LowEntry;
+use LowEntryUE4PHP\LowEntry;
 
 
 class CompressionByteArrayBuffer
@@ -20,14 +20,17 @@ class CompressionByteArrayBuffer
 	 */
 	public function __construct($initialSize = null, $maxInitialSize = null)
 	{
-		if(isset($initialSize) && isset($maxInitialSize))
+		if(isset($initialSize))
 		{
-			$initialSize = ($initialSize <= $maxInitialSize) ? $initialSize : $maxInitialSize;
-			$this->buffer = LowEntry::createArray((($initialSize > 0) ? $initialSize : 32), 0);
-		}
-		else if(isset($initialSize))
-		{
-			$this->buffer = LowEntry::createArray((($initialSize > 0) ? $initialSize : 32), 0);
+			if(isset($maxInitialSize))
+			{
+				$initialSize = ($initialSize <= $maxInitialSize) ? $initialSize : $maxInitialSize;
+				$this->buffer = LowEntry::createArray((($initialSize > 0) ? $initialSize : 32), 0);
+			}
+			else
+			{
+				$this->buffer = LowEntry::createArray((($initialSize > 0) ? $initialSize : 32), 0);
+			}
 		}
 		else
 		{

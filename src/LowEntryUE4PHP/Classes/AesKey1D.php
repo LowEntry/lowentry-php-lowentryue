@@ -1,6 +1,6 @@
 <?php
 
-namespace Vendor\LowEntryUE4\Classes;
+namespace LowEntryUE4PHP\Classes;
 
 
 class AesKey1D

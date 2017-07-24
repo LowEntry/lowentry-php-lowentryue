@@ -1,9 +1,9 @@
 <?php
 
-namespace Vendor\LowEntryUE4;
+namespace LowEntryUE4PHP;
 
-use Vendor\LowEntryUE4\Classes\Internal\CompressionLzf;
-use Vendor\LowEntryUE4\Classes\Internal\EncryptionAes;
+use LowEntryUE4PHP\Classes\Internal\CompressionLzf;
+use LowEntryUE4PHP\Classes\Internal\EncryptionAes;
 
 
 class LowEntry
