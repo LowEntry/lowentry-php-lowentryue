@@ -1,7 +1,7 @@
 {
   "name": "lowentry/ue4-php",
   "type": "library",
-  "license": "The Apache Software License Version 2.0",
+  "license": "Apache License 2.0",
   "description": "A PHP library for the Low Entry UE4 plugins.",
   "homepage": "https://public.lowentry.com/files/LowEntryUE4/php/release_notes.php",
   "require": {
