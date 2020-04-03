@@ -74,21 +74,41 @@ class LowEntry
 	}
 	
 	/**
-	 * @param int $n
-	 * @param int $s
+	 * @param int $a
+	 * @param int $b
 	 *
 	 * @return int
 	 */
-	public static function tripleShiftRight($n, $s)
+	public static function tripleShiftRight($a, $b)
 	{
-		if($n >= 0)
+		if($b >= 32 || $b < -32)
 		{
-			return ($n >> $s);
+			$m = (int) ($b / 32);
+			$b = $b - ($m * 32);
+		}
+		
+		if($b < 0)
+		{
+			$b = (int) (32 + $b);
+		}
+		
+		if($b == 0)
+		{
+			return (($a >> 1) & 0x7fffffff) * 2 + (($a >> $b) & 1);
+		}
+		
+		if($a < 0)
+		{
+			$a = ($a >> 1);
+			$a &= 0x7fffffff;
+			$a |= 0x40000000;
+			$a = ($a >> ($b - 1));
 		}
 		else
 		{
-			return (($n & 0x7fffffff) >> $s) | (0x40000000 >> ($s - 1));
+			$a = ($a >> $b);
 		}
+		return $a;
 	}
 	
 	

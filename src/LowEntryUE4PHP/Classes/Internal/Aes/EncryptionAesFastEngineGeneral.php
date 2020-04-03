@@ -45,7 +45,7 @@ class EncryptionAesFastEngineGeneral
 	 */
 	public static function shift($r, $shift)
 	{
-		return static::s($r, $shift) | ($r << ((-$shift) & 0x1f));
+		return static::s($r, $shift) | ($r << ((-$shift) & 0x1f)) & 0xFFFFFFFF;
 	}
 	
 	/**
