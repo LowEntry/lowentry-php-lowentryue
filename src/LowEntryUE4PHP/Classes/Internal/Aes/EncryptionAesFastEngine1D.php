@@ -10,9 +10,9 @@ class EncryptionAesFastEngine1D
 {
 	/** @var int */
 	private $ROUNDS;
-	/** @var array Integer array */
+	/** @var int[] Integer array */
 	private $EW;
-	/** @var array Integer array */
+	/** @var int[] Integer array */
 	private $DW;
 	
 	/** @var int */
@@ -66,7 +66,7 @@ class EncryptionAesFastEngine1D
 	
 	
 	/**
-	 * @param array $key Byte array
+	 * @param int[] $key Byte array
 	 *
 	 * @return AesKey1D|null
 	 */
@@ -76,7 +76,7 @@ class EncryptionAesFastEngine1D
 	}
 	
 	/**
-	 * @param array $key Byte array
+	 * @param int[] $key Byte array
 	 * @param bool  $forEncryption
 	 * @param bool  $forDecryption
 	 *
@@ -89,7 +89,7 @@ class EncryptionAesFastEngine1D
 			return null;
 		}
 		
-		$keyLen = count($key);
+		$keyLen = \count($key);
 		if(($keyLen != 16) && (($keyLen != 24) & ($keyLen != 32)))
 		{
 			//throw new IllegalArgumentException("Key length not 128/192/256 bits ($it is " + keyLen + ", it needs to be either 16 for AES-128, 24 for AES-192, or 32 for AES-256)");
@@ -321,7 +321,7 @@ class EncryptionAesFastEngine1D
 	
 	
 	/**
-	 * @param array $bytes Byte array
+	 * @param int[] $bytes Byte array
 	 */
 	public function loadIv($bytes)
 	{
@@ -329,9 +329,9 @@ class EncryptionAesFastEngine1D
 	}
 	
 	/**
-	 * @param array $in  Byte array
+	 * @param int[] $in  Byte array
 	 * @param int   $inOff
-	 * @param array $out Byte array
+	 * @param int[] $out Byte array
 	 * @param int   $outOff
 	 */
 	public function processBlockEncryption($in, $inOff, &$out, $outOff)
@@ -344,9 +344,9 @@ class EncryptionAesFastEngine1D
 	}
 	
 	/**
-	 * @param array $in  Byte array
+	 * @param int[] $in  Byte array
 	 * @param int   $inOff
-	 * @param array $out Byte array
+	 * @param int[] $out Byte array
 	 * @param int   $outOff
 	 */
 	public function processBlockDecryption($in, $inOff, &$out, $outOff)
@@ -360,7 +360,7 @@ class EncryptionAesFastEngine1D
 	}
 	
 	/**
-	 * @param array $bytes Byte array
+	 * @param int[] $bytes Byte array
 	 * @param int   $off
 	 */
 	private function unpackBlock($bytes, $off)
@@ -372,7 +372,7 @@ class EncryptionAesFastEngine1D
 	}
 	
 	/**
-	 * @param array $bytes Byte array
+	 * @param int[] $bytes Byte array
 	 * @param int   $off
 	 */
 	private function unpackBlockStore1($bytes, $off)
@@ -384,7 +384,7 @@ class EncryptionAesFastEngine1D
 	}
 	
 	/**
-	 * @param array $bytes Byte array
+	 * @param int[] $bytes Byte array
 	 * @param int   $off
 	 */
 	private function packBlock(&$bytes, $off)

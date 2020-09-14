@@ -14,7 +14,7 @@ class CompressionLzf
 	const MAX_OFF = 8192; //(1 << 13);
 	const MAX_REF = 264; //((1 << 8) + (1 << 3));
 	
-	/** @var array Integer array */
+	/** @var int[] Integer array */
 	private static $hashTab;
 	
 	
@@ -30,9 +30,9 @@ class CompressionLzf
 	
 	
 	/**
-	 * @param CompressionByteArrayBuffer    $array
-	 * @param                           int $arrayOffset
-	 * @param                           int $value
+	 * @param CompressionByteArrayBuffer $array
+	 * @param int                        $arrayOffset
+	 * @param int                        $value
 	 */
 	private static function uintToBytes($array, $arrayOffset, $value)
 	{
@@ -52,14 +52,14 @@ class CompressionLzf
 	/**
 	 * Returns -1 if invalid.
 	 *
-	 * @param array $array Byte array
+	 * @param int[] $array Byte array
 	 * @param int   $arrayOffset
 	 *
 	 * @return int
 	 */
 	private static function bytesToUint($array, $arrayOffset)
 	{
-		if((count($array) - 1) < $arrayOffset)
+		if((\count($array) - 1) < $arrayOffset)
 		{
 			return -1;
 		}
@@ -70,7 +70,7 @@ class CompressionLzf
 		{
 			return ($b & 0xFF);
 		}
-		if((count($array) - 4) < $arrayOffset)
+		if((\count($array) - 4) < $arrayOffset)
 		{
 			return -1;
 		}
@@ -84,13 +84,13 @@ class CompressionLzf
 	
 	
 	/**
-	 * @param array $bytes Byte array
+	 * @param int[] $bytes Byte array
 	 *
-	 * @return array Byte array
+	 * @return int[] Byte array
 	 */
 	public static function compress($bytes)
 	{
-		$inLen = count($bytes);
+		$inLen = \count($bytes);
 		if($inLen < static::SKIP_LENGTH)
 		{
 			$result = LowEntry::createArray($inLen + 1, 0);
@@ -204,16 +204,16 @@ class CompressionLzf
 	
 	
 	/**
-	 * @param array $bytes Byte array
+	 * @param int[] $bytes Byte array
 	 *
-	 * @return array Byte array
+	 * @return int[] Byte array
 	 */
 	public static function decompress($bytes)
 	{
-		$inLen = count($bytes);
+		$inLen = \count($bytes);
 		if($inLen < 2) // bool (1 byte), (optional: size (minimum of 1 byte)), data (minimum of 1 byte)
 		{
-			return array();
+			return [];
 		}
 		
 		
@@ -225,13 +225,13 @@ class CompressionLzf
 		}
 		if($bytes[0] != 1)
 		{
-			return array();
+			return [];
 		}
 		
 		$outLen = static::bytesToUint($bytes, 1);
 		if($outLen <= 0)
 		{
-			return array();
+			return [];
 		}
 		$inPos = 1 + static::uintByteCount($outLen);
 		$out = new CompressionByteArrayBuffer($outLen, 512);
@@ -241,7 +241,7 @@ class CompressionLzf
 		{
 			if($inPos >= $inLen)
 			{
-				return array();
+				return [];
 			}
 			$ctrl = $bytes[$inPos++] & 255;
 			if($ctrl < static::MAX_LITERAL)
@@ -249,7 +249,7 @@ class CompressionLzf
 				$ctrl++;
 				if(($inLen - $inPos) < $ctrl)
 				{
-					return array();
+					return [];
 				}
 				$out->set($outPos, $bytes, $inPos, $ctrl);
 				$outPos += $ctrl;
@@ -262,7 +262,7 @@ class CompressionLzf
 				{
 					if($inPos >= $inLen)
 					{
-						return array();
+						return [];
 					}
 					$len += $bytes[$inPos++] & 255;
 				}
@@ -270,7 +270,7 @@ class CompressionLzf
 				$ctrl = -(($ctrl & 0x1f) << 8) - 1;
 				if($inPos >= $inLen)
 				{
-					return array();
+					return [];
 				}
 				$ctrl -= $bytes[$inPos++] & 255;
 				$ctrl += $outPos;
@@ -278,11 +278,11 @@ class CompressionLzf
 				{
 					if(($outPos < 0) || ($outPos >= $outLen))
 					{
-						return array();
+						return [];
 					}
 					if(($ctrl < 0) || ($ctrl >= $outLen))
 					{
-						return array();
+						return [];
 					}
 					$out->set($outPos++, $out->get($ctrl++));
 				}

@@ -7,7 +7,7 @@ use LowEntryUE4PHP\LowEntry;
 
 class CompressionByteArrayBuffer
 {
-	/** @var array Byte array */
+	/** @var int[] Byte array */
 	public $buffer;
 	
 	/** @var int */
@@ -44,9 +44,9 @@ class CompressionByteArrayBuffer
 	 */
 	public function access($index)
 	{
-		if($index >= count($this->buffer))
+		if($index >= \count($this->buffer))
 		{
-			$newSize = count($this->buffer);
+			$newSize = \count($this->buffer);
 			while($index >= $newSize)
 			{
 				$newSize = ($newSize >= 1073741823) ? 2147483647 : $newSize * 2;
@@ -62,7 +62,7 @@ class CompressionByteArrayBuffer
 	
 	/**
 	 * @param int       $index
-	 * @param int|array $value        Byte or Byte array
+	 * @param int|int[] $value        Byte or Byte array
 	 * @param null|int  $valuesOffset Used when $value is a Byte array
 	 * @param null|int  $length       Used when $value is a Byte array
 	 */
@@ -88,7 +88,7 @@ class CompressionByteArrayBuffer
 	 */
 	public function get($index)
 	{
-		if($index >= count($this->buffer))
+		if($index >= \count($this->buffer))
 		{
 			return 0;
 		}
@@ -99,7 +99,7 @@ class CompressionByteArrayBuffer
 	/**
 	 * @param null|int $length
 	 *
-	 * @return array Byte array
+	 * @return int[] Byte array
 	 */
 	public function getData($length = null)
 	{

@@ -7,16 +7,16 @@ class AesKey1D
 {
 	/** @var int */
 	public $rounds;
-	/** @var array Integer array */
+	/** @var int[] Integer array */
 	public $encryptionW;
-	/** @var array Integer array */
+	/** @var int[] Integer array */
 	public $decryptionW;
 	
 	
 	/**
 	 * @param int   $rounds
-	 * @param array $encryptionW Integer array
-	 * @param array $decryptionW Integer array
+	 * @param int[] $encryptionW Integer array
+	 * @param int[] $decryptionW Integer array
 	 */
 	public function __construct($rounds, $encryptionW, $decryptionW)
 	{
