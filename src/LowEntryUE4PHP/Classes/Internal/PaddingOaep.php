@@ -58,7 +58,7 @@ class PaddingOaep
 		{
 			try
 			{
-				/** @noinspection PhpElementIsNotAvailableInCurrentPhpVersionInspection */
+				/** @noinspection UnknownInspectionInspection,RedundantSuppression,PhpElementIsNotAvailableInCurrentPhpVersionInspection */
 				$newBytes = \random_bytes($length);
 			}
 			catch(\Exception $e)

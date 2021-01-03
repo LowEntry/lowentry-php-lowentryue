@@ -1,6 +1,5 @@
 <?php
-/** @noinspection RedundantSuppression, ALL */
-/** @noinspection NonSecureExtractUsageInspection, PhpComposerExtensionStubsInspection, PhpElementIsNotAvailableInCurrentPhpVersionInspection */
+/** @noinspection ALL, NonSecureExtractUsageInspection, PhpComposerExtensionStubsInspection, PhpElementIsNotAvailableInCurrentPhpVersionInspection */
 
 namespace LowEntryUE4PHP\Classes\Internal\Rsa;
 
@@ -1764,7 +1763,7 @@ class RsaBigInteger
 	 * abc / x = a00 / x + b0 / x + c / x
 	 *
 	 * @param array $dividend
-	 * @param int $divisor
+	 * @param int   $divisor
 	 *
 	 * @return array
 	 * @access private
@@ -2007,7 +2006,7 @@ class RsaBigInteger
 	 *
 	 * @param RsaBigInteger $e
 	 * @param RsaBigInteger $n
-	 * @param int            $mode
+	 * @param int           $mode
 	 *
 	 * @return RsaBigInteger
 	 * @access private
@@ -3543,7 +3542,7 @@ class RsaBigInteger
 	 *
 	 * @param RsaBigInteger $arg1
 	 * @param RsaBigInteger $arg2
-	 * @param int            $timeout
+	 * @param int           $timeout
 	 *
 	 * @return RsaBigInteger|false
 	 * @access   public

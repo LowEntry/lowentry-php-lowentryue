@@ -20,13 +20,13 @@ class EncryptionRsa
 	{
 		for($i = 1; $i <= 100; $i++)
 		{
-			$p = RsaBigIntegerHelper::probablePrime((int)($bits / 2));
+			$p = RsaBigIntegerHelper::probablePrime((int) ($bits / 2));
 			if($p == null)
 			{
 				return null;
 			}
-
-			$q = RsaBigIntegerHelper::probablePrime((int)($bits / 2));
+			
+			$q = RsaBigIntegerHelper::probablePrime((int) ($bits / 2));
 			if($q == null)
 			{
 				return null;
@@ -56,7 +56,7 @@ class EncryptionRsa
 				return null;
 			}
 			
-			$e = RsaBigIntegerHelper::probablePrime((int)($bits / 4));
+			$e = RsaBigIntegerHelper::probablePrime((int) ($bits / 4));
 			if($e == null)
 			{
 				return null;
@@ -110,7 +110,7 @@ class EncryptionRsa
 	
 	
 	/**
-	 * @param int[] $bytes Byte array
+	 * @param int[]        $bytes Byte array
 	 * @param RsaPublicKey $publicKey
 	 *
 	 * @return int[] Byte array
@@ -132,7 +132,7 @@ class EncryptionRsa
 	}
 	
 	/**
-	 * @param int[] $bytes Byte array
+	 * @param int[]         $bytes Byte array
 	 * @param RsaPrivateKey $privateKey
 	 *
 	 * @return int[] Byte array
@@ -196,6 +196,59 @@ class EncryptionRsa
 		}
 		$padded = RsaBigIntegerHelper::toByteArray($integer);
 		return PaddingOaep::unpad($padded);
+	}
+	
+	/**
+	 * @param int[]         $hash Byte array
+	 * @param RsaPrivateKey $privateKey
+	 *
+	 * @return int[] Byte array
+	 */
+	public static function sign($hash, $privateKey)
+	{
+		if(($hash == null) || ($privateKey == null) || ($privateKey->d == null) || ($privateKey->n == null))
+		{
+			return [];
+		}
+		$lengthN = (RsaBigIntegerHelper::bitLength($privateKey->n) + 7) / 8;
+		$randomBytesCount = $lengthN - (\count($hash) + 3);
+		if($randomBytesCount < ($lengthN / 2))
+		{
+			// the given hash was too large for the given private key
+			return [];
+		}
+		$randomBytes = LowEntry::createArray($randomBytesCount, 0);
+		self::randomSecure($randomBytes);
+		$paddedHash = self::mergeBytes([0, 2], $randomBytes, [0], $hash);
+		$signature = RsaBigIntegerHelper::fromByteArray($paddedHash)->modPow($privateKey->d, $privateKey->n);
+		if($signature == null)
+		{
+			return [];
+		}
+		return RsaBigIntegerHelper::toByteArray($signature);
+	}
+	
+	/**
+	 * @param int[]        $signature    Byte array
+	 * @param int[]        $expectedHash Byte array
+	 * @param RsaPublicKey $publicKey
+	 *
+	 * @return bool
+	 */
+	public static function verifySignature($signature, $expectedHash, $publicKey)
+	{
+		if(($signature == null) || ($expectedHash == null) || ($publicKey == null) || ($publicKey->e == null) || ($publicKey->n == null))
+		{
+			return false;
+		}
+		$signaturePaddedHash = RsaBigIntegerHelper::fromByteArray($signature)->modPow($publicKey->e, $publicKey->n);
+		if($signaturePaddedHash == null)
+		{
+			return false;
+		}
+		$signaturePaddedHashBytes = RsaBigIntegerHelper::toByteArray($signaturePaddedHash);
+		$signatureHash = self::bytesSubArray($signaturePaddedHashBytes, \count($signaturePaddedHashBytes) - \count($expectedHash), \count($expectedHash));
+		return self::areBytesEqual($signatureHash, $expectedHash);
 	}
 	
 	
@@ -312,7 +365,7 @@ class EncryptionRsa
 	}
 	
 	/**
-	 * @param int[] $bytes Byte array
+	 * @param int[]    $bytes Byte array
 	 * @param int|null $offset
 	 *
 	 * @return int
@@ -366,8 +419,8 @@ class EncryptionRsa
 	
 	/**
 	 * @param int[] $bytes Byte array
-	 * @param int $index
-	 * @param int $length
+	 * @param int   $index
+	 * @param int   $length
 	 *
 	 * @return int[] Byte array
 	 */
@@ -445,5 +498,98 @@ class EncryptionRsa
 			}
 		}
 		return $merged;
+	}
+	
+	/**
+	 * @param int[] $a Byte array
+	 * @param int[] $b Byte array
+	 *
+	 * @return bool
+	 */
+	public static function areBytesEqual($a, $b)
+	{
+		if(!isset($a) || !isset($b))
+		{
+			return false;
+		}
+		if(\count($a) != \count($b))
+		{
+			return false;
+		}
+		
+		$aLength = \count($a);
+		for($i = 0; $i < $aLength; $i++)
+		{
+			if($a[$i] != $b[$i])
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	/**
+	 * @param int[]|null $bytes Byte array
+	 *
+	 * @return int
+	 */
+	private static function random(&$bytes = null)
+	{
+		if($bytes === null)
+		{
+			return LowEntry::castToByte(\mt_rand());
+		}
+		
+		$length = \count($bytes);
+		for($i = 0; $i < $length; $i++)
+		{
+			$bytes[$i] = LowEntry::castToByte(\mt_rand());
+		}
+		return 0;
+	}
+	
+	/**
+	 * @param int[] $bytes Byte array
+	 */
+	private static function randomSecure(&$bytes)
+	{
+		$length = \count($bytes);
+		
+		$newBytes = false;
+		if(!$newBytes && \function_exists('random_bytes'))
+		{
+			try
+			{
+				/** @noinspection UnknownInspectionInspection,RedundantSuppression,PhpElementIsNotAvailableInCurrentPhpVersionInspection */
+				$newBytes = \random_bytes($length);
+			}
+			catch(\Exception $e)
+			{
+				$newBytes = false;
+			}
+		}
+		if(!$newBytes && \function_exists('openssl_random_pseudo_bytes'))
+		{
+			try
+			{
+				/** @noinspection PhpComposerExtensionStubsInspection, CryptographicallySecureRandomnessInspection */
+				$newBytes = \openssl_random_pseudo_bytes($length);
+			}
+			catch(\Exception $e)
+			{
+				$newBytes = false;
+			}
+		}
+		if($newBytes === false)
+		{
+			self::random($bytes);
+			return;
+		}
+		$newBytes = LowEntry::stringToBytesUtf8($newBytes);
+		
+		for($i = 0; $i < $length; $i++)
+		{
+			$bytes[$i] = $newBytes[$i];
+		}
 	}
 }

@@ -739,6 +739,40 @@ class LowEntry
 	}
 	
 	/**
+	 * Returns a signature of the given hash with the RSA private key.<br>
+	 * <br>
+	 * The maximum amount of bytes the given hash can have is: (rsa keys bits / 16) - 3.<br>
+	 * If the given hash is longer, this function will fail, causing it to return an empty byte array.<br>
+	 * <br>
+	 * Mimics the UE4 blueprint.
+	 *
+	 * @param int[]         $hash Byte array
+	 * @param RsaPrivateKey $privateKey
+	 *
+	 * @return int[] Byte array
+	 */
+	public static function signRsa($hash, $privateKey)
+	{
+		return EncryptionRsa::sign($hash, $privateKey);
+	}
+	
+	/**
+	 * Verifies that the given signature can be decoded with the RSA public key, and that it has the expected hash in it.<br>
+	 * <br>
+	 * Mimics the UE4 blueprint.
+	 *
+	 * @param int[]        $signature    Byte array
+	 * @param int[]        $expectedHash Byte array
+	 * @param RsaPublicKey $publicKey
+	 *
+	 * @return bool
+	 */
+	public static function verifySignatureRsa($signature, $expectedHash, $publicKey)
+	{
+		return EncryptionRsa::verifySignature($signature, $expectedHash, $publicKey);
+	}
+	
+	/**
 	 * Converts the given RSA public key to (variable amount) of bytes.<br>
 	 * <br>
 	 * Mimics the UE4 blueprint.
