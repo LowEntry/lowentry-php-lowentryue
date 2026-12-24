@@ -12,8 +12,6 @@ Examples are in `src/LowEntryUEPHP/Examples`.
 
 This library was called `lowentry/ue4-php` up to version 1.2.0. Change it in your `composer.json`, and replace `LowEntryUE4PHP` with `LowEntryUEPHP` in your code. Encrypted and compressed data stays compatible.
 
-**Did you generate RSA keys with version 1.2.0 or older? Generate new ones.** Those versions used predictable random numbers for the keys, so someone who has the public key could find out the private key. Keys that were generated with the Unreal Engine plugin or with the Java library are not affected.
-
 ## Testing
 
 `php tests/run.php`
