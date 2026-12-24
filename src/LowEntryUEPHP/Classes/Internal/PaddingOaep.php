@@ -1,8 +1,8 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes\Internal;
+namespace LowEntryUEPHP\Classes\Internal;
 
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\LowEntry;
 
 
 class PaddingOaep

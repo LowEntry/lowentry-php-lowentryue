@@ -1,9 +1,9 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes;
+namespace LowEntryUEPHP\Classes;
 
-use LowEntryUE4PHP\Classes\Internal\Rsa\RsaBigInteger;
-use LowEntryUE4PHP\Classes\Internal\Rsa\RsaBigIntegerHelper;
+use LowEntryUEPHP\Classes\Internal\Rsa\RsaBigInteger;
+use LowEntryUEPHP\Classes\Internal\Rsa\RsaBigIntegerHelper;
 
 
 class RsaPrivateKey

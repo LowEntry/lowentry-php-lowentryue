@@ -1,8 +1,8 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes;
+namespace LowEntryUEPHP\Classes;
 
-use LowEntryUE4PHP\Classes\Internal\Rsa\RsaBigInteger;
+use LowEntryUEPHP\Classes\Internal\Rsa\RsaBigInteger;
 
 
 class RsaPublicKey

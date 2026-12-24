@@ -1,8 +1,8 @@
 <?php
 
-namespace LowEntryUE4PHP\Examples;
+namespace LowEntryUEPHP\Examples;
 
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\LowEntry;
 
 
 class ExampleSigningRsa

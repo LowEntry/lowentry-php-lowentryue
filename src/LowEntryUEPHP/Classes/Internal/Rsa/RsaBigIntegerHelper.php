@@ -1,8 +1,8 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes\Internal\Rsa;
+namespace LowEntryUEPHP\Classes\Internal\Rsa;
 
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\LowEntry;
 
 
 class RsaBigIntegerHelper

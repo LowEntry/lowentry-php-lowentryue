@@ -1,0 +1,32 @@
+name: Release
+
+# Tests the library and makes the release with the notes of RELEASE_NOTES.md. Packagist picks up the new version by itself, and the page on public.lowentry.com shows the releases of this repository.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The new version, like 2.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: php tests/run.php
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "The version has to look like 2.0.0"; exit 1; }
+          previous=$(gh release list --limit 1 --json tagName -q '.[0].tagName')
+          if [ -n "$previous" ] && gh release view "$previous" --json body -q .body | diff -qB - RELEASE_NOTES.md > /dev/null; then echo "RELEASE_NOTES.md still has the notes of the previous version"; exit 1; fi
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file RELEASE_NOTES.md

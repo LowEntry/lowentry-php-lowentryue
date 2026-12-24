@@ -1,7 +1,7 @@
 <?php
 /** @noinspection ALL, NonSecureExtractUsageInspection, PhpComposerExtensionStubsInspection, PhpElementIsNotAvailableInCurrentPhpVersionInspection */
 
-namespace LowEntryUE4PHP\Classes\Internal\Rsa;
+namespace LowEntryUEPHP\Classes\Internal\Rsa;
 
 /**
  * Pure-PHP arbitrary precision integer arithmetic library.
@@ -648,7 +648,7 @@ class RsaBigInteger
 				while(bccomp($current, '0', 0) > 0)
 				{
 					$temp = bcmod($current, '16777216');
-					$value = chr($temp >> 16) . chr($temp >> 8) . chr($temp) . $value;
+					$value = chr(($temp >> 16) & 255) . chr(($temp >> 8) & 255) . chr($temp & 255) . $value;
 					$current = bcdiv($current, '16777216', 0);
 				}
 				
@@ -3407,7 +3407,7 @@ class RsaBigInteger
 	/**
 	 * Generates a random BigInteger
 	 *
-	 * Byte length is equal to $length. Uses crypt_random if it's loaded and mt_rand if it's not.
+	 * Byte length is equal to $length. Uses the secure random number generator of the system.
 	 *
 	 * @param int $length
 	 *
@@ -3416,25 +3416,18 @@ class RsaBigInteger
 	 */
 	function _random_number_helper($size)
 	{
-		if(function_exists('crypt_random_string'))
+		// mt_rand can't be used here: it would make the generated keys predictable
+		if(function_exists('random_bytes'))
 		{
-			$random = crypt_random_string($size);
+			$random = random_bytes($size);
+		}
+		elseif(function_exists('openssl_random_pseudo_bytes'))
+		{
+			$random = openssl_random_pseudo_bytes($size);
 		}
 		else
 		{
-			$random = '';
-			
-			if($size & 1)
-			{
-				$random .= chr(mt_rand(0, 255));
-			}
-			
-			$blocks = $size >> 1;
-			for($i = 0; $i < $blocks; ++$i)
-			{
-				// mt_rand(-2147483648, 0x7FFFFFFF) always produces -2147483648 on some systems
-				$random .= pack('n', mt_rand(0, 0xFFFF));
-			}
+			throw new \Exception('RSA needs PHP 7 or higher, or the openssl extension');
 		}
 		
 		return new RsaBigInteger($random, 256);

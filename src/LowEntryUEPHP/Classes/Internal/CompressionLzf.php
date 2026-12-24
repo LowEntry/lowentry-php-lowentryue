@@ -1,8 +1,8 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes\Internal;
+namespace LowEntryUEPHP\Classes\Internal;
 
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\LowEntry;
 
 
 class CompressionLzf
@@ -117,7 +117,7 @@ class CompressionLzf
 			while($inPos < ($inLen - 4))
 			{
 				$p2 = $bytes[$inPos + 2];
-				$future = ($future << 8) + ($p2 & 255);
+				$future = (($future << 8) + ($p2 & 255)) & 0xffffffff; // it would keep growing otherwise
 				$off = (($future * 2777) >> 9) & (static::HASH_SIZE - 1);
 				$ref = static::$hashTab[$off];
 				static::$hashTab[$off] = $inPos;
@@ -156,9 +156,9 @@ class CompressionLzf
 					$outPos++;
 					$inPos += $len;
 					$future = ($bytes[$inPos] << 8) | ($bytes[$inPos + 1] & 255);
-					$future = ($future << 8) | ($bytes[$inPos + 2] & 255);
+					$future = (($future << 8) | ($bytes[$inPos + 2] & 255)) & 0xffffffff;
 					static::$hashTab[(($future * 2777) >> 9) & (static::HASH_SIZE - 1)] = $inPos++;
-					$future = ($future << 8) | ($bytes[$inPos + 2] & 255);
+					$future = (($future << 8) | ($bytes[$inPos + 2] & 255)) & 0xffffffff;
 					static::$hashTab[(($future * 2777) >> 9) & (static::HASH_SIZE - 1)] = $inPos++;
 				}
 				else

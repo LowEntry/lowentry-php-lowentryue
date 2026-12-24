@@ -1,8 +1,8 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes\Internal\Aes;
+namespace LowEntryUEPHP\Classes\Internal\Aes;
 
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\LowEntry;
 
 
 class EncryptionAesFastEngineGeneral

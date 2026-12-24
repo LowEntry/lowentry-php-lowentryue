@@ -1,13 +1,13 @@
 <?php
 
-namespace LowEntryUE4PHP;
+namespace LowEntryUEPHP;
 
-use LowEntryUE4PHP\Classes\Internal\CompressionLzf;
-use LowEntryUE4PHP\Classes\Internal\EncryptionAes;
-use LowEntryUE4PHP\Classes\Internal\EncryptionRsa;
-use LowEntryUE4PHP\Classes\RsaKeys;
-use LowEntryUE4PHP\Classes\RsaPrivateKey;
-use LowEntryUE4PHP\Classes\RsaPublicKey;
+use LowEntryUEPHP\Classes\Internal\CompressionLzf;
+use LowEntryUEPHP\Classes\Internal\EncryptionAes;
+use LowEntryUEPHP\Classes\Internal\EncryptionRsa;
+use LowEntryUEPHP\Classes\RsaKeys;
+use LowEntryUEPHP\Classes\RsaPrivateKey;
+use LowEntryUEPHP\Classes\RsaPublicKey;
 
 
 class LowEntry
@@ -300,13 +300,13 @@ class LowEntry
 			return [];
 		}
 		$binary = \str_replace(' ', '', $binary);
-		$binaryCount = \count($binary);
+		$binaryCount = \strlen($binary);
 		if(($binaryCount <= 0) || (($binaryCount % 8) != 0))
 		{
 			return [];
 		}
 		$bits = \str_split($binary);
-		$bytes = self::createArray($binaryCount / 8, 0);
+		$bytes = self::createArray((int) ($binaryCount / 8), 0);
 		$index = 0;
 		for($i = 0; $i < $binaryCount; $i += 8)
 		{
@@ -608,7 +608,7 @@ class LowEntry
 	/**
 	 * Compresses the given bytes with LZF.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
 	 *
@@ -627,7 +627,7 @@ class LowEntry
 	 * Tries to decompress the given bytes with LZF, returns an empty array if it fails.<br>
 	 * This method will fail if the given bytes are not compressed with LZF.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
 	 *
@@ -652,7 +652,7 @@ class LowEntry
 	 * <br>
 	 * You can choose to add a hash to the encrypted data. With it, the decryption function can determine if the data was (probably) not modified.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
 	 * @param int[] $key  Byte array
@@ -670,7 +670,7 @@ class LowEntry
 	 * <br>
 	 * If (during encryption) you've added a hash to the data, you'll have to give pass true for 'addedValidationHash'.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
 	 * @param int[] $key  Byte array
@@ -694,7 +694,7 @@ class LowEntry
 	 * 1024 bits = max 94 bytes of data<br>
 	 * 2048 bits = max 222 bytes of data<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int $bits
 	 *
@@ -711,7 +711,7 @@ class LowEntry
 	 * The maximum amount of bytes the given data can have is: (rsa keys bits / 8) - 34.<br>
 	 * If the given data is longer, it will be cut off to the maximum amount of bytes.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[]        $data Byte array
 	 * @param RsaPublicKey $publicKey
@@ -726,7 +726,7 @@ class LowEntry
 	/**
 	 * Decrypts the given bytes with the RSA private key.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[]         $data Byte array
 	 * @param RsaPrivateKey $privateKey
@@ -744,7 +744,7 @@ class LowEntry
 	 * The maximum amount of bytes the given hash can have is: (rsa keys bits / 16) - 3.<br>
 	 * If the given hash is longer, this function will fail, causing it to return an empty byte array.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[]         $hash Byte array
 	 * @param RsaPrivateKey $privateKey
@@ -759,7 +759,7 @@ class LowEntry
 	/**
 	 * Verifies that the given signature can be decoded with the RSA public key, and that it has the expected hash in it.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[]        $signature    Byte array
 	 * @param int[]        $expectedHash Byte array
@@ -775,7 +775,7 @@ class LowEntry
 	/**
 	 * Converts the given RSA public key to (variable amount) of bytes.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param RsaPublicKey $publicKey
 	 *
@@ -791,7 +791,7 @@ class LowEntry
 	 * <br>
 	 * Can return null if it fails.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $bytes Byte array
 	 *
@@ -805,7 +805,7 @@ class LowEntry
 	/**
 	 * Converts the given RSA private key to (variable amount) of bytes.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param RsaPrivateKey $privateKey
 	 *
@@ -821,7 +821,7 @@ class LowEntry
 	 * <br>
 	 * Can return null if it fails.<br>
 	 * <br>
-	 * Mimics the UE4 blueprint.
+	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $bytes Byte array
 	 *

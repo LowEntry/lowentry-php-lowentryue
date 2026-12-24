@@ -1,12 +1,12 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes\Internal;
+namespace LowEntryUEPHP\Classes\Internal;
 
-use LowEntryUE4PHP\Classes\Internal\Rsa\RsaBigIntegerHelper;
-use LowEntryUE4PHP\Classes\RsaKeys;
-use LowEntryUE4PHP\Classes\RsaPrivateKey;
-use LowEntryUE4PHP\Classes\RsaPublicKey;
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\Classes\Internal\Rsa\RsaBigIntegerHelper;
+use LowEntryUEPHP\Classes\RsaKeys;
+use LowEntryUEPHP\Classes\RsaPrivateKey;
+use LowEntryUEPHP\Classes\RsaPublicKey;
+use LowEntryUEPHP\LowEntry;
 
 
 class EncryptionRsa
@@ -210,7 +210,7 @@ class EncryptionRsa
 		{
 			return [];
 		}
-		$lengthN = (RsaBigIntegerHelper::bitLength($privateKey->n) + 7) / 8;
+		$lengthN = (int) ((RsaBigIntegerHelper::bitLength($privateKey->n) + 7) / 8);
 		$randomBytesCount = $lengthN - (\count($hash) + 3);
 		if($randomBytesCount < ($lengthN / 2))
 		{

@@ -1,10 +1,10 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes\Internal;
+namespace LowEntryUEPHP\Classes\Internal;
 
-use LowEntryUE4PHP\Classes\AesKey1D;
-use LowEntryUE4PHP\Classes\Internal\Aes\EncryptionAesFastEngine1D;
-use LowEntryUE4PHP\LowEntry;
+use LowEntryUEPHP\Classes\AesKey1D;
+use LowEntryUEPHP\Classes\Internal\Aes\EncryptionAesFastEngine1D;
+use LowEntryUEPHP\LowEntry;
 
 
 class EncryptionAes
@@ -191,7 +191,7 @@ class EncryptionAes
 		if($addValidationHash)
 		{
 			$hash = static::generateValidationHash($in);
-			LowEntry::systemArrayCopy($hash, 0, $bloc, 0, static::HASH_LENGTH);
+			LowEntry::systemArrayCopy($hash, 0, $bloc, 0, \count($hash)); // there is no hash when the data is empty
 		}
 		
 		$engine = new EncryptionAesFastEngine1D($key);

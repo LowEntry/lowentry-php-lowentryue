@@ -1,6 +1,6 @@
 <?php
 
-namespace LowEntryUE4PHP\Classes;
+namespace LowEntryUEPHP\Classes;
 
 
 class RsaKeys
