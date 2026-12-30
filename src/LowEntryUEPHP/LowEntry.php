@@ -2,6 +2,7 @@
 
 namespace LowEntryUEPHP;
 
+use LowEntryUEPHP\Classes\Internal\CompressionDeflate;
 use LowEntryUEPHP\Classes\Internal\CompressionLzf;
 use LowEntryUEPHP\Classes\Internal\EncryptionAes;
 use LowEntryUEPHP\Classes\Internal\EncryptionRsa;
@@ -655,6 +656,82 @@ class LowEntry
 			return [];
 		}
 		return CompressionLzf::decompress($data);
+	}
+	
+	/**
+	 * Compresses the given bytes with Huffman codes: bytes that are used often take less room.<br>
+	 * This doesn't look for sequences that are repeated, compressDeflateV1 does both and is nearly always better.<br>
+	 * <br>
+	 * Mimics the Unreal Engine blueprint.
+	 *
+	 * @param int[] $data Byte array
+	 *
+	 * @return int[] Byte array
+	 */
+	public static function compressHuffman($data)
+	{
+		if(!isset($data) || !\is_array($data))
+		{
+			return [];
+		}
+		return CompressionDeflate::compress($data, false);
+	}
+	
+	/**
+	 * Tries to decompress the given bytes with Huffman codes, returns an empty array if it fails.<br>
+	 * <br>
+	 * Mimics the Unreal Engine blueprint.
+	 *
+	 * @param int[] $data Byte array
+	 *
+	 * @return int[] Byte array
+	 */
+	public static function decompressHuffman($data)
+	{
+		if(!isset($data) || !\is_array($data))
+		{
+			return [];
+		}
+		return self::decompressDeflateV1($data);
+	}
+	
+	/**
+	 * Compresses the given bytes with Deflate: finds sequences that are repeated, and writes what remains with Huffman codes. Compresses better than LZF, but is slower.<br>
+	 * The result is standard Deflate data (RFC 1951) without a header, other software can decompress it too, like gzinflate.<br>
+	 * <br>
+	 * Mimics the Unreal Engine blueprint.
+	 *
+	 * @param int[] $data Byte array
+	 *
+	 * @return int[] Byte array
+	 */
+	public static function compressDeflateV1($data)
+	{
+		if(!isset($data) || !\is_array($data))
+		{
+			return [];
+		}
+		return CompressionDeflate::compress($data, true);
+	}
+	
+	/**
+	 * Tries to decompress the given bytes with Deflate, returns an empty array if it fails.<br>
+	 * There is no checksum in the data, so changed data isn't always noticed.<br>
+	 * <br>
+	 * Mimics the Unreal Engine blueprint.
+	 *
+	 * @param int[] $data Byte array
+	 *
+	 * @return int[] Byte array
+	 */
+	public static function decompressDeflateV1($data)
+	{
+		if(!isset($data) || !\is_array($data))
+		{
+			return [];
+		}
+		$decompressed = CompressionDeflate::decompress($data);
+		return ($decompressed === null) ? [] : $decompressed;
 	}
 	
 	

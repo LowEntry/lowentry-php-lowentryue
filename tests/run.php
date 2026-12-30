@@ -185,6 +185,193 @@ test('rsa from Java', function() use ($java, $data)
 	same('secret', LowEntry::bytesToStringUtf8(LowEntry::decryptRsa(LowEntry::encryptRsa(LowEntry::stringToBytesUtf8('secret'), $public2), $private2)));
 });
 
+// always gives the same data, in every language
+function sample($size, $kinds, $repeat)
+{
+	$bytes = [];
+	$state = $size + $kinds + $repeat;
+	for($i = 0; $i < $size; $i++)
+	{
+		$state = (($state * 1103515245) + 12345) & 0x7fffffff;
+		$random = $state >> 16;
+		if(($repeat > 0) && ($i >= 64) && (($random % $repeat) == 0))
+		{
+			$distance = 1 + (($state >> 8) % min($i, 40000));
+			for($n = 3 + ($random % 30); ($n > 0) && ($i < $size); $n--)
+			{
+				$bytes[$i] = $bytes[$i - $distance];
+				$i++;
+			}
+			$i--;
+		}
+		else
+		{
+			$bytes[$i] = (($random % $kinds) * ($random % 7)) & 255;
+		}
+	}
+	return $bytes;
+}
+
+function text($bytes)
+{
+	return implode('', array_map('chr', $bytes));
+}
+
+function hexOf($bytes)
+{
+	return strtolower(LowEntry::bytesToHex($bytes));
+}
+
+// the first bit goes into the lowest bit, spaces are ignored
+function bits($bits)
+{
+	$bits = str_replace(' ', '', $bits);
+	$bytes = array_fill(0, (int) ceil(strlen($bits) / 8), 0);
+	for($i = 0; $i < strlen($bits); $i++)
+	{
+		$bytes[$i >> 3] |= ((int) $bits[$i]) << ($i & 7);
+	}
+	return $bytes;
+}
+
+// gives false if the data isn't valid
+function inflate($data)
+{
+	try
+	{
+		return gzinflate($data);
+	}
+	catch(ErrorException $e)
+	{
+		return false;
+	}
+}
+
+// size, kinds, repeat, md5 of the data, size and md5 with Huffman, and with Deflate. The same as in CompressionTest.java, they have to make the same bytes
+$compressed = [
+	[0, 1, 0, 'd41d8cd98f00b204e9800998ecf8427e', 2, '598f4fe64aefab8f00bcbea4c9239abf', 2, '598f4fe64aefab8f00bcbea4c9239abf'],
+	[1, 5, 0, '8666683506aacd900bbd5a74ac4edf68', 3, '8768aab1453a0b438a347f176b03d088', 3, '8768aab1453a0b438a347f176b03d088'],
+	[50, 4, 0, 'e260358e2bd544bb74d351d4e4991e1b', 40, '0dc406cb0b21c362af4f9789a8bddd14', 40, '0dc406cb0b21c362af4f9789a8bddd14'],
+	[300, 20, 9, '50608d913530c31f93a3a5e38c2ae2fe', 236, '2b6a6028d716cd58de4cf7247b7d9756', 176, 'c86534e0dfde2b06dbb310f700abd64c'],
+	[300, 256, 0, '0ee2ffdb88220d10c7aa893883083c3a', 305, 'edd6b315b129ab122a7b976dfa1b0205', 305, 'edd6b315b129ab122a7b976dfa1b0205'],
+	[5000, 60, 8, '90803338d6d5d6af0b4275205407439a', 4168, '4815fa0d8708675a97ea2ed3139194e8', 2035, '25db78e93b0d8c54d1a0817576761404'],
+	[70000, 200, 15, 'f1e106b8b4ae6354c5bf303cb1e9c657', 63178, 'd4cb318f1490a69ced8ab24dfafc24c4', 46005, 'ec51dddc3ed944aceaeb36ea8d3175aa'],
+	[100000, 3, 0, 'cdb8081f3bc617ddb15b86b251e580e7', 35789, '5024d72b6e73b4bbc9dd55dbc3393388', 42382, '2940a3d42746ced8dca515c563c39e4f'],
+	[200000, 256, 40, '881f75c4585a21e134887a5620c961ca', 182595, 'acffe798bb2c0aa67bb6db37d5c2bd7f', 155072, '98f9f57980eb12d39a3f7bf5cfbe4379'],
+];
+
+test('deflate and huffman give the same as Java', function() use ($compressed)
+{
+	$text = LowEntry::stringToBytesUtf8(str_repeat('Low Entry ', 100));
+	same('0300', hexOf(LowEntry::compressHuffman([])));
+	same('0300', hexOf(LowEntry::compressDeflateV1([])));
+	same('4b0400', hexOf(LowEntry::compressDeflateV1([97])));
+	same('f3c92f5770cd2b29aa0400', hexOf(LowEntry::compressHuffman(LowEntry::stringToBytesUtf8('Low Entry'))));
+	same('f3c92f5770cd2b29aa5418658db24659c3950500', hexOf(LowEntry::compressDeflateV1($text)));
+	same($text, LowEntry::decompressDeflateV1(LowEntry::hexToBytes('f3c92f5770cd2b29aa5418658db24659c3950500')));
+	foreach($compressed as $result)
+	{
+		$data = sample($result[0], $result[1], $result[2]);
+		$what = 'size ' . $result[0];
+		same($result[3], md5(text($data)), 'the data itself');
+		$huffman = LowEntry::compressHuffman($data);
+		same($result[4], count($huffman), $what);
+		same($result[5], md5(text($huffman)), $what);
+		same($data, LowEntry::decompressHuffman($huffman), $what);
+		$deflated = LowEntry::compressDeflateV1($data);
+		same($result[6], count($deflated), $what);
+		same($result[7], md5(text($deflated)), $what);
+		same($data, LowEntry::decompressDeflateV1($deflated), $what);
+	}
+});
+
+test('deflate for every kind of data', function()
+{
+	foreach([1, 2, 3, 4, 5, 10, 31, 32, 33, 255, 256, 257, 258, 259, 260, 1000, 16383, 16384, 16385, 40000] as $size)
+	{
+		foreach([noise($size, $size), array_fill(0, $size, 0), sample($size, 60, 8), sample($size, 3, 0)] as $data)
+		{
+			$huffman = LowEntry::compressHuffman($data);
+			same($data, LowEntry::decompressHuffman($huffman), "huffman, size $size");
+			$deflated = LowEntry::compressDeflateV1($data);
+			same($data, LowEntry::decompressDeflateV1($deflated), "deflate, size $size");
+			if(function_exists('gzinflate'))
+			{
+				same(text($data), gzinflate(text($huffman)), "huffman with zlib, size $size");
+				same(text($data), gzinflate(text($deflated)), "deflate with zlib, size $size");
+				foreach([0, 1, 6, 9] as $level)
+				{
+					same($data, LowEntry::decompressDeflateV1(LowEntry::stringToBytesUtf8(gzdeflate(text($data), $level))), "of zlib, size $size, level $level");
+				}
+			}
+		}
+	}
+});
+
+test('deflate refuses invalid data', function()
+{
+	$invalid = [
+		'unknown kind of block' => bits('1 11 00000'),
+		'size of a stored block is wrong' => LowEntry::hexToBytes('0101000000'),
+		'stored block is cut off' => LowEntry::hexToBytes('010200fdff61'),
+		'stored block without a size' => LowEntry::hexToBytes('0102'),
+		'no last block' => LowEntry::hexToBytes('000000ffff'),
+		'no end of the block' => bits('1 10 10010001'),
+		'symbol 286 does not exist' => bits('1 10 11000110 0000000 00'),
+		'distance symbol 30 does not exist' => bits('1 10 10010001 0000001 11110 0000000'),
+		'distance before the start' => bits('1 10 10010001 0000001 00001 0000000 00'),
+		'287 literal codes' => bits('1 01 01111 00000 0000 000000000000'),
+		'31 distance codes' => bits('1 01 00000 01111 0000 000000000000'),
+		'no codes for the lengths' => bits('1 01 00000 00000 0000 000 000 000 000 0000'),
+		'too many codes for the lengths' => bits('1 01 00000 00000 0000 100 100 100 000 0000'),
+		'not enough codes for the lengths' => bits('1 01 00000 00000 0000 010 000 000 000 0000'),
+		'repeats a length before the first one' => bits('1 01 00000 00000 0000 100 100 000 000 0 00 0000'),
+		'repeats more lengths than there are' => bits('1 01 00000 00000 0000 000 100 100 000 1 1111111 1 1111111'),
+		'no code for the end of the block' => bits('1 01 00000 00000 0000 000 100 100 000 1 1111111 1 1011011 0000'),
+	];
+	foreach($invalid as $what => $data)
+	{
+		same([], LowEntry::decompressDeflateV1($data), $what);
+	}
+	same([], LowEntry::decompressDeflateV1([]), 'nothing');
+	$good = LowEntry::compressDeflateV1(sample(3000, 60, 8));
+	same([], LowEntry::decompressDeflateV1(array_merge($good, [0])), 'something after the end');
+	for($size = 0; $size < count($good); $size += 7)
+	{
+		same([], LowEntry::decompressDeflateV1(array_slice($good, 0, $size)), "cut off after $size");
+	}
+	foreach([null, 'text', 5] as $data)
+	{
+		same([], LowEntry::compressDeflateV1($data));
+		same([], LowEntry::decompressDeflateV1($data));
+		same([], LowEntry::compressHuffman($data));
+		same([], LowEntry::decompressHuffman($data));
+	}
+});
+
+test('damaged deflate data gives the same as zlib', function()
+{
+	$samples = [LowEntry::compressDeflateV1(sample(400, 40, 6)), LowEntry::compressHuffman(sample(300, 4, 0)), LowEntry::compressDeflateV1(noise(50, 1))];
+	mt_srand(1);
+	for($i = 0; $i < 2000; $i++)
+	{
+		$data = $samples[$i % 3];
+		for($changes = mt_rand(1, 3); $changes > 0; $changes--)
+		{
+			$data[mt_rand(0, min(mt_rand(0, 1) ? 40 : 1000, count($data)) - 1)] ^= 1 << mt_rand(0, 7);
+		}
+		$result = LowEntry::decompressDeflateV1($data);
+		if(function_exists('gzinflate'))
+		{
+			$expected = inflate(text($data));
+			if(($expected === false) || (count($result) > 0)) // zlib ignores data after the end, we don't accept that
+			{
+				same(($expected === false) ? '' : $expected, text($result), hexOf($data));
+			}
+		}
+	}
+});
+
 test('aes ivs are not predictable', function()
 {
 	$ivs = [];
