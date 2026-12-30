@@ -185,6 +185,28 @@ test('rsa from Java', function() use ($java, $data)
 	same('secret', LowEntry::bytesToStringUtf8(LowEntry::decryptRsa(LowEntry::encryptRsa(LowEntry::stringToBytesUtf8('secret'), $public2), $private2)));
 });
 
+test('aes ivs are not predictable', function()
+{
+	$ivs = [];
+	for($i = 0; $i < 3; $i++)
+	{
+		mt_srand(1);
+		$ivs[] = LowEntry::bytesToHex(array_slice(LowEntry::encryptAes(noise(16, 1), noise(32, 2)), 0, 4));
+	}
+	same(3, count(array_unique($ivs)));
+});
+
+test('random bytes', function()
+{
+	same([], LowEntry::randomBytes(0));
+	same([], LowEntry::randomBytes(-5));
+	$bytes = LowEntry::randomBytes(20000);
+	same(range(0, 19999), array_keys($bytes));
+	same(256, count(array_unique($bytes)));
+	same(0, min($bytes));
+	same(255, max($bytes));
+});
+
 test('rsa keys are not predictable', function()
 {
 	mt_srand(1);

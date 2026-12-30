@@ -165,12 +165,27 @@ class LowEntry
 	
 	
 	/**
+	 * Uses the secure random number generator of the system. Only PHP 5 without the openssl extension doesn't have one, mt_rand is used there.
+	 *
 	 * @param int $length
 	 *
 	 * @return int[] Byte array
 	 */
 	public static function randomBytes($length)
 	{
+		if($length <= 0)
+		{
+			return [];
+		}
+		if(\function_exists('random_bytes'))
+		{
+			return LowEntry::stringToBytesUtf8(\random_bytes($length));
+		}
+		if(\function_exists('openssl_random_pseudo_bytes'))
+		{
+			return LowEntry::stringToBytesUtf8(\openssl_random_pseudo_bytes($length));
+		}
+		
 		$bytes = LowEntry::createArray($length, 0);
 		for($i = 0; $i < $length; $i++)
 		{
