@@ -372,6 +372,160 @@ test('damaged deflate data gives the same as zlib', function()
 	}
 });
 
+test('conversions with every length', function()
+{
+	for($seed = 0; $seed < 50; $seed++)
+	{
+		$bytes = noise(8, $seed);
+		$bytes[0] &= 127;
+		$value = 0;
+		for($length = 0; $length <= 8; $length++)
+		{
+			same($value, LowEntry::bytesToLong(array_slice($bytes, 0, $length)), "long, $length bytes");
+			if($length <= 4)
+			{
+				same($value, LowEntry::bytesToInteger(array_slice($bytes, 0, $length)), "integer, $length bytes");
+			}
+			if($length < 8)
+			{
+				$value = ($value << 8) | $bytes[$length];
+			}
+		}
+		same($bytes, LowEntry::longToBytes($value));
+	}
+	foreach([0.0, 1.0, -1.5, 1.0e30, -1.0e-30] as $value)
+	{
+		same($value, LowEntry::bytesToDouble(LowEntry::doubleToBytes($value)));
+		same(true, abs($value - LowEntry::bytesToFloat(LowEntry::floatToBytes($value))) <= (abs($value) * 1.0e-6));
+	}
+	same([5], LowEntry::byteToBytes(5));
+	same([251], LowEntry::byteToBytes(-5));
+	same(5, LowEntry::bytesToByte([5, 6]));
+	same(0, LowEntry::bytesToByte([]));
+	same(1, LowEntry::booleanToByte(true));
+	same(0, LowEntry::booleanToByte(false));
+	same(true, LowEntry::byteToBoolean(1));
+	same(false, LowEntry::byteToBoolean(0));
+	same(false, LowEntry::byteToBoolean(2));
+	same(false, LowEntry::bytesToBoolean([]));
+	same('00000000 11111111 10110101', LowEntry::bytesToBinary([0, 255, 181], true));
+	same([0, 255, 181], LowEntry::binaryToBytes('00000000 11111111 10110101'));
+	foreach(['0', '0000000', '000000001', '0000000x', '  ', '', null] as $invalid)
+	{
+		same([], LowEntry::binaryToBytes($invalid));
+	}
+	same(true, LowEntry::areBytesEqual([1, 2], [1, 2]));
+	same(false, LowEntry::areBytesEqual([1, 2], [1, 3]));
+	same(false, LowEntry::areBytesEqual([1, 2], [1]));
+	same(false, LowEntry::areBytesEqual(null, null));
+	same([], LowEntry::stringToBytesUtf8(''));
+	same('', LowEntry::bytesToStringUtf8([]));
+	same("h\xc3\xa9", LowEntry::bytesToStringUtf8([104, 195, 169]));
+});
+
+test('lzf refuses invalid data', function()
+{
+	$invalid = [
+		'only the kind' => '01',
+		'unknown kind' => '02036161',
+		'size 0' => '01000061',
+		'size is cut off' => '0180000100',
+		'a size below 128 in 4 bytes' => '018000000100616161',
+		'no data' => '0105',
+		'bytes are cut off' => '0105046162',
+		'the length of a repeated part is missing' => '0120026162e0',
+		'the distance of a repeated part is missing' => '012002616220',
+		'repeats from before the start' => '010600614005',
+		'a repeated part is longer than the size' => '0104026162632002',
+	];
+	foreach($invalid as $what => $data)
+	{
+		same([], LowEntry::decompressLzf(LowEntry::hexToBytes($data)), $what);
+	}
+	same([], LowEntry::decompressLzf([]), 'nothing');
+	same([97, 98, 99], LowEntry::decompressLzf(LowEntry::hexToBytes('00616263')));
+	same([97, 98, 99, 97, 98, 99], LowEntry::decompressLzf(LowEntry::hexToBytes('010602616263200261')));
+	$good = LowEntry::compressLzf(sample(1000, 60, 8));
+	for($size = 0; $size < count($good); $size++)
+	{
+		same([], LowEntry::decompressLzf(array_slice($good, 0, $size)), "cut off after $size");
+	}
+});
+
+test('aes ivs are different every time', function()
+{
+	$ivs = [];
+	for($i = 0; $i < 200; $i++)
+	{
+		$ivs[hexOf(array_slice(LowEntry::encryptAes(noise(16, 1), noise(32, 2)), 0, 4))] = true;
+	}
+	same(true, count($ivs) > 195);
+});
+
+test('rsa keys of every size work', function()
+{
+	foreach([64 => 10, 96 => 10, 128 => 10, 160 => 10, 192 => 10, 256 => 10, 512 => 5, 1024 => 1] as $bits => $amount)
+	{
+		for($i = 0; $i < $amount; $i++)
+		{
+			$keys = LowEntry::generateRsaKeys($bits);
+			same(true, isset($keys), "bits $bits");
+			if($bits >= 96)
+			{
+				$hash = [1, $i];
+				same(true, LowEntry::verifySignatureRsa(LowEntry::signRsa($hash, $keys->privateKey), $hash, $keys->publicKey), "signature, bits $bits");
+			}
+			if($bits >= 512)
+			{
+				same(noise(20, $i), LowEntry::decryptRsa(LowEntry::encryptRsa(noise(20, $i), $keys->publicKey), $keys->privateKey), "decrypt, bits $bits");
+			}
+		}
+	}
+});
+
+// made by Server/RsaVectors.java of the tests of the plugins
+test('rsa with a key of other software', function()
+{
+	$public = LowEntry::bytesToRsaPublicKey(LowEntry::hexToBytes('40a1b1434a565faba33b692a26f7ac8890acd1bee572b85356fc561fb817d08966d9266fc736d4973c5bf10e97f35539227d3875ade736cb3085d4748c1a28d6c1010001'));
+	$private = LowEntry::bytesToRsaPrivateKey(LowEntry::hexToBytes('40a1b1434a565faba33b692a26f7ac8890acd1bee572b85356fc561fb817d08966d9266fc736d4973c5bf10e97f35539227d3875ade736cb3085d4748c1a28d6c14061cf350156d670a1416310589a22084a5c005515bf1bb96e391e6ff9908e594ea376a48ba0579bec01412c867d38c201dc9bb0dd676490f4aa98bd0caac2117120d14833bbfd0dbaef96b04dfc82316d07f42965afc0776f0295509bef9949d96fc5c9779e660ddd7d94d71220e4c8fc004d18ff59ec5bf6e47b71e58b048f5acf'));
+	for($size = 1; $size <= 30; $size++)
+	{
+		same(noise($size, $size), LowEntry::decryptRsa(LowEntry::encryptRsa(noise($size, $size), $public), $private), "size $size");
+	}
+	same(true, LowEntry::verifySignatureRsa(LowEntry::signRsa(noise(16, 1), $private), noise(16, 1), $public));
+	same(false, LowEntry::verifySignatureRsa(LowEntry::signRsa(noise(16, 1), $private), noise(16, 2), $public));
+	
+	// known and kept: numbers can start with a zero byte here, that Java doesn't write, the key is the same
+	$public2 = LowEntry::bytesToRsaPublicKey(LowEntry::rsaPublicKeyToBytes($public));
+	$private2 = LowEntry::bytesToRsaPrivateKey(LowEntry::rsaPrivateKeyToBytes($private));
+	same(noise(20, 1), LowEntry::decryptRsa(LowEntry::encryptRsa(noise(20, 1), $public2), $private2));
+	same(true, LowEntry::verifySignatureRsa(LowEntry::signRsa(noise(16, 1), $private2), noise(16, 1), $public));
+	
+	// known and kept: what does not fit is left out
+	same(array_slice(noise(60, 1), 0, 30), LowEntry::decryptRsa(LowEntry::encryptRsa(noise(60, 1), $public), $private));
+});
+
+test('rsa without a key or data gives nothing', function()
+{
+	$keys = LowEntry::generateRsaKeys(256);
+	same([], LowEntry::encryptRsa([1], null));
+	same([], LowEntry::decryptRsa([1], null));
+	same([], LowEntry::signRsa([1], null));
+	same(false, LowEntry::verifySignatureRsa([1], [1], null));
+	same([], LowEntry::encryptRsa(null, $keys->publicKey));
+	same([], LowEntry::decryptRsa(null, $keys->privateKey));
+	same([], LowEntry::signRsa(noise(64, 1), $keys->privateKey));
+	same([], LowEntry::encryptAes(null, [1]));
+	same([], LowEntry::decryptAes(null, [1]));
+	for($size = 0; $size < 60; $size++)
+	{
+		LowEntry::decryptAes(noise($size, $size), [1, 2, 3], true);
+		LowEntry::decryptAes(noise($size, $size), [], false);
+		LowEntry::bytesToRsaPublicKey(noise($size, $size));
+		LowEntry::bytesToRsaPrivateKey(noise($size, $size));
+	}
+});
+
 test('aes ivs are not predictable', function()
 {
 	$ivs = [];

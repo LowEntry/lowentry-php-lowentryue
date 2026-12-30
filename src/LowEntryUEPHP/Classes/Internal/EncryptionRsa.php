@@ -398,6 +398,10 @@ class EncryptionRsa
 		}
 		else
 		{
+			if($bytesLength <= $offset)
+			{
+				return 0;
+			}
 			$b = $bytes[$offset];
 			if((($b >> 7) & 1) == 0)
 			{
