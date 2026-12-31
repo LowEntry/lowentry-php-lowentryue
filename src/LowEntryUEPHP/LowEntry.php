@@ -643,19 +643,22 @@ class LowEntry
 	 * Tries to decompress the given bytes with LZF, returns an empty array if it fails.<br>
 	 * This method will fail if the given bytes are not compressed with LZF.<br>
 	 * <br>
+	 * Give a maxSize when the data comes from someone else: a small amount of data can become very large. The result is empty if it would become larger than maxSize bytes, 0 means that there is no limit.<br>
+	 * <br>
 	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
+	 * @param int $maxSize
 	 *
 	 * @return int[] Byte array
 	 */
-	public static function decompressLzf($data)
+	public static function decompressLzf($data, $maxSize = 0)
 	{
 		if(!isset($data) || !\is_array($data))
 		{
 			return [];
 		}
-		return CompressionLzf::decompress($data);
+		return CompressionLzf::decompress($data, $maxSize);
 	}
 	
 	/**
@@ -680,19 +683,22 @@ class LowEntry
 	/**
 	 * Tries to decompress the given bytes with Huffman codes, returns an empty array if it fails.<br>
 	 * <br>
+	 * Give a maxSize when the data comes from someone else: a small amount of data can become very large. The result is empty if it would become larger than maxSize bytes, 0 means that there is no limit.<br>
+	 * <br>
 	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
+	 * @param int $maxSize
 	 *
 	 * @return int[] Byte array
 	 */
-	public static function decompressHuffman($data)
+	public static function decompressHuffman($data, $maxSize = 0)
 	{
 		if(!isset($data) || !\is_array($data))
 		{
 			return [];
 		}
-		return self::decompressDeflateV1($data);
+		return self::decompressDeflateV1($data, $maxSize);
 	}
 	
 	/**
@@ -718,19 +724,22 @@ class LowEntry
 	 * Tries to decompress the given bytes with Deflate, returns an empty array if it fails.<br>
 	 * There is no checksum in the data, so changed data isn't always noticed.<br>
 	 * <br>
+	 * Give a maxSize when the data comes from someone else: a small amount of data can become very large. The result is empty if it would become larger than maxSize bytes, 0 means that there is no limit.<br>
+	 * <br>
 	 * Mimics the Unreal Engine blueprint.
 	 *
 	 * @param int[] $data Byte array
+	 * @param int $maxSize
 	 *
 	 * @return int[] Byte array
 	 */
-	public static function decompressDeflateV1($data)
+	public static function decompressDeflateV1($data, $maxSize = 0)
 	{
 		if(!isset($data) || !\is_array($data))
 		{
 			return [];
 		}
-		$decompressed = CompressionDeflate::decompress($data);
+		$decompressed = CompressionDeflate::decompress($data, $maxSize);
 		return ($decompressed === null) ? [] : $decompressed;
 	}
 	

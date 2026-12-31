@@ -204,12 +204,16 @@ class CompressionLzf
 	
 	
 	/**
+	 * Returns an empty array if the data isn't valid, or if it becomes larger than maxSize (0 means that there is no limit).
+	 *
 	 * @param int[] $bytes Byte array
+	 * @param int $maxSize
 	 *
 	 * @return int[] Byte array
 	 */
-	public static function decompress($bytes)
+	public static function decompress($bytes, $maxSize = 0)
 	{
+		$max = ($maxSize > 0) ? $maxSize : \PHP_INT_MAX;
 		$inLen = \count($bytes);
 		if($inLen < 2) // bool (1 byte), (optional: size (minimum of 1 byte)), data (minimum of 1 byte)
 		{
@@ -219,6 +223,10 @@ class CompressionLzf
 		
 		if($bytes[0] == 0)
 		{
+			if(($inLen - 1) > $max)
+			{
+				return [];
+			}
 			$result = LowEntry::createArray($inLen - 1, 0);
 			LowEntry::systemArrayCopy($bytes, 1, $result, 0, $inLen - 1);
 			return $result;
@@ -229,7 +237,7 @@ class CompressionLzf
 		}
 		
 		$outLen = static::bytesToUint($bytes, 1);
-		if($outLen <= 0)
+		if(($outLen <= 0) || ($outLen > $max))
 		{
 			return [];
 		}
@@ -247,7 +255,7 @@ class CompressionLzf
 			if($ctrl < static::MAX_LITERAL)
 			{
 				$ctrl++;
-				if(($inLen - $inPos) < $ctrl)
+				if((($inLen - $inPos) < $ctrl) || ($ctrl > ($max - $outPos)))
 				{
 					return [];
 				}

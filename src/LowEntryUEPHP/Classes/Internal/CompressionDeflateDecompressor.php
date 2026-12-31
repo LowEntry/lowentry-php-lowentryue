@@ -14,6 +14,8 @@ class CompressionDeflateDecompressor
 	private $data;
 	/** @var int */
 	private $dataLength;
+	/** @var int */
+	private $maxLength;
 	/** @var int[] Byte array */
 	private $out = [];
 	/** @var int */
@@ -28,9 +30,11 @@ class CompressionDeflateDecompressor
 	
 	/**
 	 * @param int[] $data Byte array
+	 * @param int $maxSize 0 means that there is no limit
 	 */
-	public function __construct($data)
+	public function __construct($data, $maxSize)
 	{
+		$this->maxLength = ($maxSize > 0) ? $maxSize : \PHP_INT_MAX;
 		$this->data = $data;
 		$this->dataLength = \count($data);
 	}
@@ -154,7 +158,7 @@ class CompressionDeflateDecompressor
 		$this->bitBuffer = 0;
 		$this->bitCount = 0;
 		
-		if($size > ($this->dataLength - $this->position))
+		if(($size > ($this->dataLength - $this->position)) || !$this->hasRoom($size))
 		{
 			return false;
 		}
@@ -163,6 +167,11 @@ class CompressionDeflateDecompressor
 			$this->out[$this->outLength++] = $this->data[$this->position++];
 		}
 		return true;
+	}
+	
+	private function hasRoom($count)
+	{
+		return $count <= ($this->maxLength - $this->outLength);
 	}
 	
 	private function readDynamic()
@@ -243,6 +252,10 @@ class CompressionDeflateDecompressor
 			}
 			if($symbol < CompressionDeflate::END_OF_BLOCK)
 			{
+				if(!$this->hasRoom(1))
+				{
+					return false;
+				}
 				$this->out[$this->outLength++] = $symbol;
 				continue;
 			}
@@ -274,7 +287,7 @@ class CompressionDeflateDecompressor
 				return false;
 			}
 			$distance = CompressionDeflate::$DISTANCE_BASE[$code] + $extra;
-			if($distance > $this->outLength)
+			if(($distance > $this->outLength) || !$this->hasRoom($length))
 			{
 				return false;
 			}

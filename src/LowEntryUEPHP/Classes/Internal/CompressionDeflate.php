@@ -60,15 +60,16 @@ class CompressionDeflate
 	}
 	
 	/**
-	 * Returns null if the data isn't valid.
+	 * Returns null if the data isn't valid, or if it becomes larger than maxSize (0 means that there is no limit).
 	 *
 	 * @param int[] $data Byte array
+	 * @param int $maxSize
 	 *
 	 * @return int[]|null Byte array
 	 */
-	public static function decompress($data)
+	public static function decompress($data, $maxSize = 0)
 	{
-		$decompressor = new CompressionDeflateDecompressor($data);
+		$decompressor = new CompressionDeflateDecompressor($data, $maxSize);
 		return $decompressor->decompress();
 	}
 	

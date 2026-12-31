@@ -308,6 +308,41 @@ test('deflate for every kind of data', function()
 	}
 });
 
+test('maximum size', function()
+{
+	foreach([1, 2, 14, 15, 16, 33, 300, 5000, 70000] as $size)
+	{
+		foreach([noise($size, $size), array_fill(0, $size, 0), sample($size, 60, 8), sample($size, 3, 0)] as $data)
+		{
+			$lzf = LowEntry::compressLzf($data);
+			$huffman = LowEntry::compressHuffman($data);
+			$deflated = LowEntry::compressDeflateV1($data);
+			foreach([0, -1, $size, $size + 1] as $limit)
+			{
+				same($data, LowEntry::decompressLzf($lzf, $limit), "lzf, size $size, limit $limit");
+				same($data, LowEntry::decompressHuffman($huffman, $limit), "huffman, size $size, limit $limit");
+				same($data, LowEntry::decompressDeflateV1($deflated, $limit), "deflate, size $size, limit $limit");
+			}
+			foreach([$size - 1, (int) ($size / 2), 1] as $limit)
+			{
+				if(($limit <= 0) || ($limit >= $size))
+				{
+					continue;
+				}
+				same([], LowEntry::decompressLzf($lzf, $limit), "lzf, size $size, limit $limit");
+				same([], LowEntry::decompressHuffman($huffman, $limit), "huffman, size $size, limit $limit");
+				same([], LowEntry::decompressDeflateV1($deflated, $limit), "deflate, size $size, limit $limit");
+			}
+		}
+	}
+	
+	// more bytes than the size that it says
+	$longer = LowEntry::hexToBytes('0103046162636465');
+	same([97, 98, 99, 100, 101], LowEntry::decompressLzf($longer));
+	same([97, 98, 99, 100, 101], LowEntry::decompressLzf($longer, 5));
+	same([], LowEntry::decompressLzf($longer, 4));
+});
+
 test('deflate refuses invalid data', function()
 {
 	$invalid = [
